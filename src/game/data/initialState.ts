@@ -15,6 +15,7 @@ import type {
   WarFrontStateMap,
 } from '../types/gameTypes';
 import { ACTORS } from './actors';
+import { openingFor } from './dossiers';
 import { getDifficulty } from './difficulty';
 import { DEFAULT_PLAYABLE_FACTION_ID, getPlayableFaction } from './playableFactions';
 import { getRole } from './roles';
@@ -144,7 +145,9 @@ export function createInitialState(
   seed: number,
   difficultyId: DifficultyId = 'adviser',
   playableFactionId: PlayableFactionId = DEFAULT_PLAYABLE_FACTION_ID,
+  dossierId = '',
 ): GameState {
+  const opening = openingFor(dossierId);
   const faction = getPlayableFaction(playableFactionId);
   const role = getRole(roleId);
   const difficulty = getDifficulty(difficultyId);
@@ -179,9 +182,9 @@ export function createInitialState(
     status: 'active',
     metrics: clampMetrics(metrics),
     actors: initialActors(),
-    activeEvents: [],
-    firedEvents: [],
-    lastEventWeek: {},
+    activeEvents: opening ? [{ eventId: opening.id, week: 1, resolved: false }] : [],
+    firedEvents: opening ? [opening.id] : [],
+    lastEventWeek: opening ? { [opening.id]: 1 } : {},
     timeline: [
       {
         id: 'tl-genesis',
@@ -200,6 +203,7 @@ export function createInitialState(
         title: 'Phase 1: The Quiet Burn',
         description: PHASES[0].description,
       },
+      ...(opening ? [{ id: 'tl-dossier', week: 1, phase: 1 as const, type: 'event' as const, title: opening.title, description: opening.description }] : []),
     ],
     completedActions: [],
     actionCooldowns: {},

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { GameState, MapNodeId } from '../game/types/gameTypes';
+import { dossierProgress, REVIEW_WEEK } from '../game/data/dossiers';
 import { getActionSlots } from '../game/engine/actionEngine';
 import { getPendingEvent } from '../game/engine/eventEngine';
 import { getAction } from '../game/data/actions';
@@ -48,6 +49,7 @@ export function GameShell({
   const pendingEvent = getPendingEvent(state);
   const slots = getActionSlots(state);
   const selectedCount = state.pendingActions.length;
+  const progress = dossierProgress(state);
 
   // Every pending targeted action must have a target before the week can advance.
   const missingTarget = state.pendingActions.some((id) => {
@@ -79,6 +81,12 @@ export function GameShell({
         onAbandon={onAbandon}
         saveFlash={saveFlash}
       />
+      {progress && <details className="border-b border-slate-800 bg-slate-900 px-4 py-1 text-xs">
+        <summary className="cursor-pointer text-amber-400">
+          {progress.dossier.title} / {progress.settlement ? 'Settled' : progress.route ? 'Week ' + REVIEW_WEEK + ' review' : 'Opening decision'}
+        </summary>
+        <p className="max-w-3xl py-2 text-slate-300">{progress.settlement?.report ?? progress.route?.report ?? progress.dossier.brief}</p>
+      </details>}
 
       {/* Metrics strip */}
       <div className="border-b border-slate-800 bg-slate-950 px-4 py-2">

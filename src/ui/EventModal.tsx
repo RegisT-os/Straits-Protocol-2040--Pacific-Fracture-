@@ -10,12 +10,12 @@ interface Props {
 export function EventModal({ event, onChoose }: Props) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-lg rounded-lg border border-amber-700/60 bg-slate-900 shadow-2xl shadow-amber-950/40">
+      <div role="dialog" aria-modal="true" aria-labelledby="decision-title" className="max-h-full w-full max-w-lg overflow-y-auto rounded-lg border border-amber-700/60 bg-slate-900 shadow-2xl shadow-amber-950/40">
         <header className="border-b border-slate-800 px-5 py-3">
           <p className="font-mono text-[10px] tracking-widest text-amber-500 uppercase">
             Decision required
           </p>
-          <h2 className="mt-0.5 text-lg font-bold text-slate-100">{event.title}</h2>
+          <h2 id="decision-title" className="mt-0.5 text-lg font-bold text-slate-100">{event.title}</h2>
         </header>
         <div className="px-5 py-4">
           <p className="text-sm leading-relaxed text-slate-300">{event.description}</p>

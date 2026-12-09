@@ -14,7 +14,7 @@ import {
 } from './actionEngine';
 import { applyPhaseAggression, runAiTurn, tickActorCooldowns } from './aiEngine';
 import { getEvent } from '../data/events';
-import { maybeTriggerEvent, resolveEventChoice } from './eventEngine';
+import { getPendingEvent, maybeTriggerEvent, resolveEventChoice } from './eventEngine';
 import { checkEnding } from './endingEngine';
 import { resolveDueEffects, scheduleEffects } from './scheduleEngine';
 import {
@@ -111,7 +111,7 @@ export function advanceTurn(
   actionIds: string[],
   targetOverrides?: Record<string, MapNodeId>,
 ): GameState {
-  if (state.status !== 'active') return state;
+  if (state.status !== 'active' || getPendingEvent(state)) return state;
 
   const next = cloneState(state);
   const rng = new Rng(next.seed, next.rngCursor);

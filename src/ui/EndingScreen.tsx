@@ -2,6 +2,7 @@ import type { GameState, ScoreGrade } from '../game/types/gameTypes';
 import { getEnding, getEndingOverlay } from '../game/data/endings';
 import { METRIC_INFO } from '../game/data/initialState';
 import { getPlayableFaction } from '../game/data/playableFactions';
+import { dossierProgress } from '../game/data/dossiers';
 import {
   buildDefiningDecisions,
   buildPressureCampaignOutcomeSummary,
@@ -45,6 +46,7 @@ export function EndingScreen({ state, onRestart }: Props) {
   const warFronts = buildWarFrontOutcomeSummary(state);
   const campaigns = buildPressureCampaignOutcomeSummary(state);
   const decisions = buildDefiningDecisions(state);
+  const dossier = dossierProgress(state);
 
   return (
     <div className="min-h-screen bg-slate-950">
@@ -68,6 +70,12 @@ export function EndingScreen({ state, onRestart }: Props) {
             </p>
           </div>
         </div>
+
+        {dossier && <section className="mt-6 border-l-2 border-amber-600 pl-4">
+          <h2 className="text-sm font-semibold text-amber-400">Dossier outcome: {dossier.dossier.title}</h2>
+          <p className="mt-1 text-sm text-slate-200">{dossier.settlement?.label ?? 'Unsettled at campaign close'}</p>
+          <p className="mt-1 text-sm text-slate-400">{dossier.settlement?.report ?? dossier.route?.report ?? 'No opening decision was recorded.'}</p>
+        </section>}
 
         <h2 className="mt-8 mb-2 text-sm font-semibold tracking-wide text-slate-300 uppercase">
           Campaign Scorecard

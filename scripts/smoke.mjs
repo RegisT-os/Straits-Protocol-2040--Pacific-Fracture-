@@ -106,7 +106,10 @@ try {
   await page.click('button:has-text("US Pacific Command")');
   await page.click('text=Security Consultant');
   await page.click('text=Analyst');
+  await page.getByLabel('Opening dossier').selectOption('radio');
   await page.click('button:has-text("Start Campaign")');
+  await page.getByRole('dialog', { name: 'A Sky Without Clocks' }).waitFor();
+  await page.getByRole('button', { name: /Put the harbours on bell time/ }).click();
   await page.waitForSelector('text=Week 1/104');
   await page.waitForSelector('[data-testid="command-bar"]');
   await page.waitForSelector('text=US PACOM');
@@ -260,6 +263,10 @@ try {
 
   const commandPanel = page.locator('section', { has: page.locator('h2:has-text("Command Panel")') });
   for (let i = 0; i < 7; i++) {
+    if (i === 5) {
+      await page.getByRole('dialog', { name: 'Two harbours, one ferry' }).waitFor();
+      await page.getByRole('button', { name: /Give the wards the deciding vote/ }).click();
+    }
     if (await page.locator('text=Decision required').count()) {
       await page.locator('div.fixed button').first().click();
       console.log('  resolved interactive event');
@@ -374,6 +381,8 @@ try {
   await page.waitForSelector('text=Pacific Shield Holds');
   await page.waitForSelector('text=US PACOM');
   await page.waitForSelector('text=Campaign Scorecard');
+  await page.getByRole('heading', { name: 'Dossier outcome: A Sky Without Clocks' }).waitFor();
+  await page.getByText('A nurse, not a harbourmaster, now calls the first crossing on a scarce morning.', { exact: true }).waitFor();
   await page.waitForSelector('text=War Front Outcomes');
   await page.waitForSelector('text=Pressure Campaign Outcomes');
   await page.waitForSelector('text=Defining Decisions');

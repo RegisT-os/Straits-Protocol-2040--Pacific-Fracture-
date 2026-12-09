@@ -33,8 +33,8 @@ export default function App() {
     flashTimer.current = window.setTimeout(() => setSaveFlash(false), 1500);
   }, []);
 
-  const handleStart = useCallback((factionId: PlayableFactionId, roleId: RoleId, difficultyId: DifficultyId) => {
-    const fresh = createInitialState(roleId, randomSeed(), difficultyId, factionId);
+  const handleStart = useCallback((factionId: PlayableFactionId, roleId: RoleId, difficultyId: DifficultyId, dossierId: string) => {
+    const fresh = createInitialState(roleId, randomSeed(), difficultyId, factionId, dossierId);
     setState(fresh);
     saveGame(fresh);
     setSaveExists(true);

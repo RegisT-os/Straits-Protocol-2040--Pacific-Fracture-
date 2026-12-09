@@ -7,6 +7,7 @@ import type {
 } from '../types/gameTypes';
 import type { Rng } from './rng';
 import { EVENTS, getEvent } from '../data/events';
+import { dossierProgress, REVIEW_WEEK } from '../data/dossiers';
 import {
   addFlags,
   applyActorEffects,
@@ -73,10 +74,10 @@ function scaleSeverity(delta: MetricDelta | undefined, mult: number): MetricDelt
 export function maybeTriggerEvent(state: GameState, rng: Rng, difficulty: DifficultyDef): void {
   // Draw the roll unconditionally so the rng stream stays stable.
   const fires = rng.chance(EVENT_CHANCE);
-  const eligible = EVENTS.filter((e) => eventEligible(state, e));
-  if (!fires || eligible.length === 0) return;
-
-  const event = rng.weightedPick(eligible, (e) => e.weight);
+  // A promised review takes this week's event slot, not a second interruption.
+  const reviewId = state.week === REVIEW_WEEK && dossierProgress(state)?.reviewId;
+  const review = reviewId && !state.firedEvents.includes(reviewId) && getEvent(reviewId);
+  const event = review || (fires && rng.weightedPick(EVENTS.filter(e => eventEligible(state, e)), e => e.weight));
   if (!event) return;
 
   if (!state.firedEvents.includes(event.id)) state.firedEvents.push(event.id);

@@ -19,6 +19,7 @@ import { ACTIONS } from '../src/game/data/actions';
 import { ACTORS } from '../src/game/data/actors';
 import { ENDINGS, getEndingOverlay } from '../src/game/data/endings';
 import { EVENTS } from '../src/game/data/events';
+import { dossierProgress, DOSSIERS, REVIEW_WEEK } from '../src/game/data/dossiers';
 import { INCIDENTS } from '../src/game/data/incidents';
 import { MAP_NODES } from '../src/game/data/mapNodes';
 import { DEFAULT_PLAYABLE_FACTION_ID, PLAYABLE_FACTIONS } from '../src/game/data/playableFactions';
@@ -498,6 +499,35 @@ function runGreedy(
 
 // --- 0: v0.4 data references --------------------------------------------------
 validateDataReferences();
+for (const dossier of DOSSIERS) {
+  const start = createInitialState('policy-strategist', 2040, 'analyst', 'singapore', dossier.id);
+  const opening = getPendingEvent(start)!;
+  check(opening.title === dossier.title && advanceTurn(start, []) === start, 'opening decision blocks advancement');
+  for (const route of dossier.routes) {
+    let state = resolvePendingEvent(start, opening.id, route.id);
+    for (let week = 1; week <= REVIEW_WEEK; week++) {
+      state = advanceTurn(state, []);
+      const pending = getPendingEvent(state);
+      if (week < REVIEW_WEEK && pending?.choices) {
+        check(!pending.id.startsWith('dossier-'), 'no early dossier review');
+        state = resolvePendingEvent(state, pending.id, pending.choices[0].id);
+      }
+    }
+    const restored = migrateState(JSON.parse(JSON.stringify(state)), 6);
+    const review = getPendingEvent(restored)!;
+    check(review.title === route.review && restored.lastEventWeek[review.id] === REVIEW_WEEK, 'correct review on the promised week');
+    for (const settlement of route.settlements) {
+      const resolved = resolvePendingEvent(restored, review.id, settlement.id);
+      check(dossierProgress(resolved)?.settlement?.report === settlement.report && !getPendingEvent(resolved), 'correct dossier legacy');
+      check(JSON.stringify(resolvePendingEvent(state, review.id, settlement.id)) === JSON.stringify(resolved), 'save/reload does not change settlement');
+      for (const [metric, delta] of Object.entries(settlement.metricEffects)) {
+        const key = metric as keyof GameState['metrics'];
+        check(resolved.metrics[key] === Math.min(100, Math.max(0, restored.metrics[key] + delta)), 'settlement alters ' + metric);
+      }
+    }
+  }
+}
+check(!dossierProgress(createInitialState('policy-strategist', 2040)), 'standard campaign remains dossier-free');
 console.log('Data references: map nodes, incidents, targeting, AI moves, and events OK');
 
 // --- 1 & 2: campaigns terminate cleanly on every difficulty -------------------

@@ -2,12 +2,13 @@ import { useState } from 'react';
 import type { DifficultyId, PlayableFactionId, RoleId } from '../game/types/gameTypes';
 import { getRolePresentation, ROLES } from '../game/data/roles';
 import { DIFFICULTIES } from '../game/data/difficulty';
+import { DOSSIERS, REVIEW_WEEK } from '../game/data/dossiers';
 import { DEFAULT_PLAYABLE_FACTION_ID, getPlayableFaction, PLAYABLE_FACTIONS } from '../game/data/playableFactions';
 
 interface Props {
   saveExists: boolean;
   savedAtLabel: string | null;
-  onStart: (factionId: PlayableFactionId, roleId: RoleId, difficultyId: DifficultyId) => void;
+  onStart: (factionId: PlayableFactionId, roleId: RoleId, difficultyId: DifficultyId, dossierId: string) => void;
   onLoad: () => void;
 }
 
@@ -16,6 +17,8 @@ export function CampaignSetup({ saveExists, savedAtLabel, onStart, onLoad }: Pro
   const [selected, setSelected] = useState<RoleId | null>(null);
   const [difficulty, setDifficulty] = useState<DifficultyId>('adviser');
   const selectedFaction = getPlayableFaction(faction);
+  const [dossierId, setDossierId] = useState('');
+  const dossier = DOSSIERS.find(d => d.id === dossierId);
 
   return (
     <div className="min-h-screen bg-slate-950">
@@ -45,6 +48,17 @@ export function CampaignSetup({ saveExists, savedAtLabel, onStart, onLoad }: Pro
             One turn is one week. The campaign runs 104 weeks.
           </p>
         </div>
+
+        <section className="mb-8 border-y border-slate-800 py-4">
+          <label htmlFor="dossier" className="block text-sm font-semibold text-slate-200">Opening dossier</label>
+          <select id="dossier" value={dossierId} onChange={e => setDossierId(e.target.value)}
+            className="my-2 w-full rounded border border-slate-700 bg-slate-900 p-2 text-sm text-slate-100 sm:max-w-md">
+            <option value="">Standard campaign</option>
+            {DOSSIERS.map(d => <option key={d.id} value={d.id}>{d.title}</option>)}
+          </select>
+          <p className="text-sm text-slate-300">{dossier?.brief ?? 'No opening assignment. Crises emerge as the campaign unfolds.'}</p>
+          {dossier && <p className="mt-1 text-xs text-amber-400">Opening decision: week 1. Review: close of week {REVIEW_WEEK}.</p>}
+        </section>
 
         <h3 className="mb-3 text-center text-sm font-semibold tracking-wide text-slate-300 uppercase">
           Step 1 - Playable Faction
@@ -154,7 +168,7 @@ export function CampaignSetup({ saveExists, savedAtLabel, onStart, onLoad }: Pro
           <button
             type="button"
             disabled={!selected}
-            onClick={() => selected && onStart(faction, selected, difficulty)}
+            onClick={() => selected && onStart(faction, selected, difficulty, dossierId)}
             className="rounded-md bg-cyan-600 px-8 py-3 text-sm font-semibold tracking-wide text-white uppercase transition-colors hover:bg-cyan-500 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-500"
           >
             {selected ? 'Step 4 - Start Campaign' : 'Select a role to begin'}

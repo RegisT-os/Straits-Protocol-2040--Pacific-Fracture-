@@ -60,6 +60,33 @@ live in `docs/WAR_GAME_REVAMP_PLAN.md`, `docs/WAR_ROOM_UI_REVAMP_PLAN.md`, and
   slot and are never required to advance a week — military is a strong,
   expensive counter, not an instant-win button.
 
+### Opening dossiers
+
+Keep **Standard campaign** for the original event mix, or choose a dossier with
+any faction, role and difficulty. Your first decision changes national metrics.
+At the close of week six, its consequences return in place of that week's random
+event. Each opening has two routes and each route has two settlements:
+
+| Dossier | Opening dilemma |
+| --- | --- |
+| The Last Cold Berth | Reserve refrigeration for insulin or split the load across small boats. |
+| A Sky Without Clocks | Put harbours on local bell time or lease a shared timing signal. |
+| Friday Without Payday | Pay ferry crews in vouchers or borrow from their maintenance reserves. |
+
+Open the dossier under the command header to revisit the result. The final
+debrief records the settlement separately from the faction ending, even if the
+wider campaign collapses. Existing saves continue without an opening assignment.
+
+### Playable commands
+
+Malaysia remains the default
+middle-power survival campaign, and the setup flow now supports seven typed,
+deterministic, data-driven playable perspectives: Malaysia, Singapore,
+Indonesia, Taiwan Allied Command, US Pacific Command, European Defence Compact,
+and Russia Eurasian Network. v0.9 keeps role mechanics shared, keeps the ending
+triggers compact, and extends faction-specific setup copy, actions, scorecard
+emphasis, and ending overlays to the new major-power command seats.
+
 ## How to play
 
 - 1 turn = 1 week. The campaign runs 104 weeks across 5 phases.
