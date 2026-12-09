@@ -60,7 +60,7 @@ export function GameShell({
   const canAdvance = selectedCount > 0 && !pendingEvent && !missingTarget;
 
   return (
-    <div className="flex h-screen flex-col bg-slate-950">
+    <div className="command-room flex flex-col">
       <CommandBar
         state={state}
         canAdvance={canAdvance}
@@ -96,7 +96,7 @@ export function GameShell({
       {/* War room: command decisions | main theatre board | situation */}
       <main className="flex min-h-0 flex-1 flex-col gap-2 p-3">
         <div
-          className={`grid min-h-0 grid-cols-1 gap-3 lg:grid-cols-[1fr_1.9fr_0.9fr] ${
+          className={`theatre-layout grid min-h-0 grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.9fr)_minmax(0,0.9fr)] ${
             timelineCollapsed ? 'flex-1' : 'flex-[3]'
           }`}
         >
@@ -116,7 +116,7 @@ export function GameShell({
             onSelectAsset={setSelectedAssetId}
             onAssignOperation={onAssignOperation}
           />
-          <SituationPanel state={state} />
+          <SituationPanel state={state} onDispatches={() => setBoardMode('dispatches')} />
         </div>
 
         {/* Collapsible, filterable timeline */}

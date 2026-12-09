@@ -19,6 +19,8 @@ import { ACTIONS } from '../src/game/data/actions';
 import { ACTORS } from '../src/game/data/actors';
 import { ENDINGS, getEndingOverlay } from '../src/game/data/endings';
 import { EVENTS } from '../src/game/data/events';
+import { DISPATCHES, dispatchForWeek } from '../src/game/data/dispatches';
+import { resolveDueEffects } from '../src/game/engine/scheduleEngine';
 import { dossierProgress, DOSSIERS, REVIEW_WEEK } from '../src/game/data/dossiers';
 import { INCIDENTS } from '../src/game/data/incidents';
 import { MAP_NODES } from '../src/game/data/mapNodes';
@@ -499,6 +501,29 @@ function runGreedy(
 
 // --- 0: v0.4 data references --------------------------------------------------
 validateDataReferences();
+for (const edition of DISPATCHES) {
+  const start = createInitialState('policy-strategist', 300, 'analyst');
+  start.week = start.turn = edition.week;
+  if (edition.alternateFor) start.flags.push(edition.alternateFor);
+  if (edition.breakingFront) Object.assign(start.warFronts[edition.breakingFront], { intensity: 99, status: 'breaking' });
+  const next = advanceTurn(start, []);
+  check(getPendingEvent(next)?.id === edition.id && next.activeEvents.length === 1, 'one dispatch at its sitting');
+  for (const order of edition.choices) {
+    const signed = resolvePendingEvent(next, edition.id, order.id);
+    const reply = signed.scheduledEffects.find(e => e.source === edition.title);
+    check(reply?.dueWeek === signed.week + 3, 'dispatch follow-up scheduled');
+    const loaded = migrateState(JSON.parse(JSON.stringify(signed)), 7);
+    check(dispatchForWeek(loaded, edition.week)?.id === edition.id, 'filed edition persists');
+    check(loaded.flags.includes(order.flagsAdded![0]), 'signed order survives reload');
+    if (reply) {
+      loaded.week = reply.dueWeek;
+      resolveDueEffects(loaded);
+      resolveDueEffects(loaded);
+      check(loaded.timeline.filter(e => e.title === reply.title).length === 1, 'one follow-up per order');
+    }
+  }
+}
+console.log('War dispatches: seven editions and all sixteen orders verified');
 for (const dossier of DOSSIERS) {
   const start = createInitialState('policy-strategist', 2040, 'analyst', 'singapore', dossier.id);
   const opening = getPendingEvent(start)!;

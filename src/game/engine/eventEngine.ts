@@ -8,6 +8,7 @@ import type {
 import type { Rng } from './rng';
 import { EVENTS, getEvent } from '../data/events';
 import { dossierProgress, REVIEW_WEEK } from '../data/dossiers';
+import { dispatchForWeek } from '../data/dispatches';
 import {
   addFlags,
   applyActorEffects,
@@ -77,7 +78,9 @@ export function maybeTriggerEvent(state: GameState, rng: Rng, difficulty: Diffic
   // A promised review takes this week's event slot, not a second interruption.
   const reviewId = state.week === REVIEW_WEEK && dossierProgress(state)?.reviewId;
   const review = reviewId && !state.firedEvents.includes(reviewId) && getEvent(reviewId);
-  const event = review || (fires && rng.weightedPick(EVENTS.filter(e => eventEligible(state, e)), e => e.weight));
+  const dispatch = dispatchForWeek(state, state.week);
+  const event = review || (dispatch && eventEligible(state, dispatch) && dispatch)
+    || (fires && rng.weightedPick(EVENTS.filter(e => eventEligible(state, e)), e => e.weight));
   if (!event) return;
 
   if (!state.firedEvents.includes(event.id)) state.firedEvents.push(event.id);

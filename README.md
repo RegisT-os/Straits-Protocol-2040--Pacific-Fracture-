@@ -9,7 +9,22 @@ pivoted hard to APAC. Taiwan and its allies are fighting a major Pacific war
 against a weakened, dangerous China. Cyberattacks are weather. Satellites are
 contested. ASEAN cannot decide which meeting room to use.
 
-This is v0.9.2: War Room UI Revamp + Military Operations Foundation. The game
+### Wartime dispatches
+
+The **Dispatches** board tracks four civil-affairs sittings during the war.
+At the close of weeks **20, 44, 65 and 88**, a dispatch takes the normal event
+slot. Sign one order now; its follow-up arrives three weeks after signing.
+Underwrite the shipping mutual and its first disputed claim comes before you.
+Fund public radio relays and the island recordings become a question of witness
+consent. With no claims hearing due, a breaking Pacific front calls a civilian
+exchange hearing instead of the housing compact. The shipyard accord remains
+available when no public archive was commissioned.
+The desk records the edition actually heard, the signed decision and its
+follow-up. Older campaigns skip sittings already past rather than replaying them.
+
+### War room
+
+The v0.9.2 foundation
 moved from a metrics dashboard toward a turn-based war-room command sim: a
 command bar with a crisis-severity chip, a tabbed main theatre board, a
 compact situation column, a filterable timeline, and — new this slice — a
@@ -62,7 +77,7 @@ live in `docs/WAR_GAME_REVAMP_PLAN.md`, `docs/WAR_ROOM_UI_REVAMP_PLAN.md`, and
 
 ### Opening dossiers
 
-Keep **Standard campaign** for the original event mix, or choose a dossier with
+Keep **Standard campaign** for no opening assignment, or choose a dossier with
 any faction, role and difficulty. Your first decision changes national metrics.
 At the close of week six, its consequences return in place of that week's random
 event. Each opening has two routes and each route has two settlements:

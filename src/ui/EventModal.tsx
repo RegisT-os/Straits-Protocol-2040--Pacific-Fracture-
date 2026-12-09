@@ -1,5 +1,6 @@
 import type { EventDef } from '../game/types/gameTypes';
 import { deltaChips } from './format';
+import { useEffect, useRef } from 'react';
 
 interface Props {
   event: EventDef;
@@ -8,9 +9,14 @@ interface Props {
 
 /** Blocking modal for interactive events — the week cannot advance until resolved. */
 export function EventModal({ event, onChoose }: Props) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const el = dialog.current;
+    el?.showModal();
+    return () => el?.close();
+  }, []);
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
-      <div role="dialog" aria-modal="true" aria-labelledby="decision-title" className="max-h-full w-full max-w-lg overflow-y-auto rounded-lg border border-amber-700/60 bg-slate-900 shadow-2xl shadow-amber-950/40">
+    <dialog ref={dialog} onCancel={e => e.preventDefault()} aria-labelledby="decision-title" className="decision-paper">
         <header className="border-b border-slate-800 px-5 py-3">
           <p className="font-mono text-[10px] tracking-widest text-amber-500 uppercase">
             Decision required
@@ -31,6 +37,7 @@ export function EventModal({ event, onChoose }: Props) {
                 >
                   <span className="text-sm font-semibold text-slate-100">{choice.label}</span>
                   <p className="mt-1 text-xs text-slate-400">{choice.description}</p>
+                  {choice.schedules?.map(s => <p key={s.id} className="mt-2 text-xs text-amber-300">In {s.delayWeeks} weeks: {s.title}</p>)}
                   {chips.length > 0 && (
                     <div className="mt-2 flex flex-wrap gap-1">
                       {chips.map((chip) => (
@@ -53,7 +60,6 @@ export function EventModal({ event, onChoose }: Props) {
             })}
           </div>
         </div>
-      </div>
-    </div>
+    </dialog>
   );
 }

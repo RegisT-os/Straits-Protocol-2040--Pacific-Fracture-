@@ -4,6 +4,7 @@ import { getRole } from '../game/data/roles';
 import { getDifficulty } from '../game/data/difficulty';
 import { getPlayableFaction } from '../game/data/playableFactions';
 import { getActionSlots } from '../game/engine/actionEngine';
+import { Compass, Save, LogOut } from 'lucide-react';
 
 interface Props {
   state: GameState;
@@ -56,7 +57,8 @@ export function CommandBar({
       className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-slate-800 bg-slate-900/80 px-4 py-2"
       data-testid="command-bar"
     >
-      <h1 className="text-sm font-bold tracking-tight text-slate-100">
+      <h1 className="command-brand">
+        <Compass size={24} aria-hidden="true" />
         Straits Protocol <span className="text-cyan-400">2040</span>
         <span className="ml-2 hidden font-normal tracking-widest text-amber-500 uppercase xl:inline">
           Pacific Fracture
@@ -83,7 +85,7 @@ export function CommandBar({
           {crisis.label}
         </span>
       </div>
-      <div className="ml-auto flex items-center gap-2">
+      <div className="command-actions ml-auto flex flex-wrap items-center gap-2">
         <span
           className="font-mono text-xs text-slate-400"
           title="Action slots come from Personal Stamina ≥65 and Institutional Trust ≥65; Mental Load ≥75 removes one."
@@ -93,20 +95,22 @@ export function CommandBar({
         <button
           type="button"
           onClick={onSave}
+          aria-label={saveFlash ? 'Saved' : 'Save'} title={saveFlash ? 'Saved' : 'Save'}
           className={`rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors ${
             saveFlash
               ? 'border-emerald-500 text-emerald-400'
               : 'border-slate-700 text-slate-300 hover:border-cyan-500 hover:text-cyan-300'
           }`}
         >
-          {saveFlash ? 'Saved ✓' : 'Save'}
+          <Save size={16}/>{saveFlash && <span role="status">Saved ✓</span>}
         </button>
         <button
           type="button"
           onClick={onAbandon}
+          aria-label="Abandon" title="Abandon campaign"
           className="rounded-md border border-slate-800 px-3 py-1.5 text-xs text-slate-500 transition-colors hover:border-red-800 hover:text-red-400"
         >
-          Abandon
+          <LogOut size={16} />
         </button>
         <button
           type="button"

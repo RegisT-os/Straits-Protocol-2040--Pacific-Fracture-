@@ -3,9 +3,12 @@ import { NODE_MAP } from '../game/data/mapNodes';
 import { ACTORS } from '../game/data/actors';
 import { getRole } from '../game/data/roles';
 import { relationshipColor, relationshipLabel } from './format';
+import { ArrowUpRight } from 'lucide-react';
+import { DISPATCH_WEEKS, dispatchForWeek } from '../game/data/dispatches';
 
 interface Props {
   state: GameState;
+  onDispatches: () => void;
 }
 
 function frontColor(front: WarFrontState): string {
@@ -18,7 +21,9 @@ function frontColor(front: WarFrontState): string {
  * Right-hand situation column: selected node context, front summary, active
  * campaigns, and actor activity — the compact "what is happening" strip.
  */
-export function SituationPanel({ state }: Props) {
+export function SituationPanel({ state, onDispatches }: Props) {
+  const week = DISPATCH_WEEKS.find(w => w >= state.week);
+  const upcoming = week && dispatchForWeek(state, week);
   const role = state.selectedRole ? getRole(state.selectedRole) : undefined;
   const seesIntent = role?.seesActorIntent ?? false;
   const fronts = Object.values(state.warFronts).sort((a, b) => b.intensity - a.intensity);
@@ -32,9 +37,12 @@ export function SituationPanel({ state }: Props) {
     >
       <header className="border-b border-slate-800 px-4 py-2.5">
         <h2 className="text-sm font-semibold tracking-wide text-slate-200 uppercase">Situation</h2>
-        <p className="text-xs text-slate-500">Fronts, campaigns and actor activity at a glance.</p>
       </header>
       <div className="feed-scroll min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
+        <button type="button" onClick={onDispatches} className="dispatch-link">
+          <span className="desk-code">{upcoming ? 'NEXT DISPATCH / W' + week : 'DISPATCH ARCHIVE'}</span>
+          <span>{upcoming ? upcoming.title : 'Review filed orders'} <ArrowUpRight size={15} /></span>
+        </button>
         {selectedNode && (
           <div className="rounded-md border border-cyan-800 bg-cyan-950/20 p-2.5">
             <p className="font-mono text-[9px] text-cyan-500 uppercase">Selected node</p>

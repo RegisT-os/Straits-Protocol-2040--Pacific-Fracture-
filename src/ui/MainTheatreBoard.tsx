@@ -6,6 +6,7 @@ import { WarFrontsPanel } from './WarFrontsPanel';
 import { ActiveCampaignsPanel } from './ActiveCampaignsPanel';
 import { MilitaryOperationsPanel } from './MilitaryOperationsPanel';
 import { IntelligencePanel } from './IntelligencePanel';
+import { DispatchDesk } from './DispatchDesk';
 
 interface Props {
   state: GameState;
@@ -40,7 +41,8 @@ export function MainTheatreBoard({
         onChange={onChangeMode}
         badges={{ campaigns: activeCampaigns, military: onMission }}
       />
-      <div className="flex min-h-0 flex-1 flex-col rounded-lg rounded-tl-none border border-slate-800 bg-slate-900/60 p-3">
+      <div className="flex min-h-0 flex-1 flex-col">
+        {mode === 'dispatches' && <DispatchDesk state={state} />}
         {mode === 'map' && (
           <div className="flex min-h-0 flex-1 flex-col [&>section]:flex-1">
             <StrategicMap state={state} onSelectNode={onSelectNode} />

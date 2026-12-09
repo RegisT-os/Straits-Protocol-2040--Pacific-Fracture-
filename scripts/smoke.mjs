@@ -19,7 +19,7 @@
 // with zero console errors.
 
 import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 
@@ -128,6 +128,17 @@ try {
     }
   }
   console.log('board mode tabs render (map/fronts/military/campaigns/intelligence)');
+  await page.getByRole('button', { name: /NEXT DISPATCH/ }).click();
+  await page.getByRole('heading', { name: 'Dispatch desk' }).waitFor();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('heading', { name: 'The uninsured crossing' }).scrollIntoViewIfNeeded();
+  if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1))
+    throw new Error('mobile war room overflows the viewport');
+  mkdirSync('node_modules/.cache', { recursive: true });
+  await page.screenshot({ path: 'node_modules/.cache/dispatch-mobile.png' });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.screenshot({ path: 'node_modules/.cache/dispatch-desktop.png' });
+  await boardTabs.getByRole('button', {name: 'Strategic Map'}).click();
 
   // Default mode is the strategic map; a node can be selected and shows detail.
   await page.waitForSelector('h2:has-text("Strategic Map")');
@@ -157,6 +168,7 @@ try {
   const targetedEntry = await page.locator('text=Coordinate ASEAN CERT Fusion Cell — BNM Continuity Core').count();
   if (targetedEntry === 0) throw new Error('targeted action did not appear in timeline with its node');
   console.log('targeted action applied at chosen node');
+  if (await page.getByRole('dialog').count()) await page.getByRole('dialog').getByRole('button').first().click();
 
   await page.evaluate(() => {
     const key = 'straits-protocol-2040-save';
@@ -234,7 +246,7 @@ try {
   console.log('timeline military filter works');
 
   // Save/reload must preserve the active military operation.
-  await page.click('button:has-text("Save")');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
   await page.waitForSelector('text=Saved ✓');
   await page.reload();
   await page.click('button:has-text("Load saved campaign")');
@@ -268,14 +280,14 @@ try {
       await page.getByRole('button', { name: /Give the wards the deciding vote/ }).click();
     }
     if (await page.locator('text=Decision required').count()) {
-      await page.locator('div.fixed button').first().click();
+      await page.getByRole('dialog').getByRole('button').first().click();
       console.log('  resolved interactive event');
     }
     // "Monitor the Situation" is always available and never needs a target.
     await commandPanel.locator('button:has-text("Monitor the Situation")').first().click();
     const advance = page.locator('button:has-text("Advance Week")');
     if (await advance.isDisabled()) {
-      await page.locator('div.fixed button').first().click();
+      await page.getByRole('dialog').getByRole('button').first().click();
     }
     await advance.click();
     await page.waitForTimeout(100);
@@ -295,10 +307,10 @@ try {
   console.log('war fronts update over turns');
 
   if (await page.locator('text=Decision required').count()) {
-    await page.locator('div.fixed button').first().click();
+    await page.getByRole('dialog').getByRole('button').first().click();
     console.log('  resolved final interactive event before save');
   }
-  await page.click('button:has-text("Save")');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
   await page.waitForSelector('text=Saved ✓');
   console.log('manual save ok');
 

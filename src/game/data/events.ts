@@ -1,5 +1,6 @@
 import type { EventDef } from '../types/gameTypes';
 import { DOSSIER_EVENTS } from './dossiers';
+import { DISPATCHES } from './dispatches';
 
 export const EVENTS: EventDef[] = [
   {
@@ -292,5 +293,5 @@ export const EVENTS: EventDef[] = [
 ];
 
 export function getEvent(id: string): EventDef | undefined {
-  return EVENTS.find((e) => e.id === id) ?? DOSSIER_EVENTS.find((e) => e.id === id);
+  return EVENTS.find((e) => e.id === id) ?? DOSSIER_EVENTS.find((e) => e.id === id) ?? DISPATCHES.find(e => e.id === id);
 }
